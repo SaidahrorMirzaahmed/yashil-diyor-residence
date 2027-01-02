@@ -38,8 +38,8 @@
   </div>
 </header>
 
-<main>
-<section class="hero" id="bosh">
+<main id="bosh">
+<section class="hero">
   <picture>
     <source media="(max-width: 700px)" srcset="images/hero-mobile.jpg">
     <img src="images/hero.jpg" alt="Yashil Diyor Residence binosi, loyiha tasviri" width="3000" height="1334" fetchpriority="high">
@@ -54,6 +54,7 @@
   </div>
 </section>
 
+<div class="sheet">
 <section class="facts" aria-label="Asosiy raqamlar">
   <dl class="wrap">
     <div><dt>turar joy majmuasida</dt><dd>4 ta blok</dd></div>
@@ -82,7 +83,14 @@
       </form>
     </div>
     <div class="flat">
-      <div class="plan"><img id="reja" src="images/reja-2.jpg" alt="2 xonali xonadon rejasi" width="800" height="766"></div>
+      <div class="plan">
+        <div class="plan-box" id="reja-quti">
+          <img id="reja" src="images/reja-2.jpg" alt="2 xonali xonadon rejasi" width="800" height="766">
+          <svg id="reja-svg" aria-hidden="true"></svg>
+          <div class="room-tag" id="reja-nom" aria-hidden="true"></div>
+        </div>
+        <p class="plan-hint">Nomi va maydonini ko‘rish uchun rejadagi xonani tanlang</p>
+      </div>
       <div class="flat-info" aria-live="polite">
         <h3 id="f-nom">2 xonali xonadon, 70 m²</h3>
         <p id="f-holat">Tayyor blokda, yevrota’mir bilan</p>
@@ -226,6 +234,7 @@
     </form>
   </div>
 </section>
+</div>
 </main>
 
 <footer>
