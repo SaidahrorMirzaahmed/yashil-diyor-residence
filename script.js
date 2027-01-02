@@ -155,15 +155,98 @@ nav.addEventListener('click', (e) => { if (e.target.closest('a')) menyu(false); 
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') menyu(false); });
 
 // Opening: the building stays put and eases closer while the page slides over it.
-const hero = document.querySelector('.hero');
+// One scroll, swipe or key press plays the whole move, so it never rests halfway.
+const hero = document.querySelector('.hero'), varaq = document.querySelector('.sheet'), asosiy = $('bosh');
+const jonli = matchMedia('(min-height: 560px) and (prefers-reduced-motion: no-preference)');
+const chegara = () => Math.round(varaq.getBoundingClientRect().top + scrollY - document.querySelector('.top').offsetHeight);
+let kadr = 0;      // running animation frame, 0 when idle
+let tugadi = 0;    // when the last glide finished
+let oldingiY = scrollY, yonalish = 1, tinch = 0, barmoq = false;
+
+function sirpan(maqsad) {
+  cancelAnimationFrame(kadr);
+  clearTimeout(tinch);
+  const bosh = scrollY, yol = maqsad - bosh, t0 = performance.now();
+  const davom = 450 + 500 * Math.min(Math.abs(yol) / chegara(), 1);
+  const qadam = (t) => {
+    const k = Math.min(Math.max((t - t0) / davom, 0), 1);
+    const e = k < 0.5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2;
+    scrollTo({ top: bosh + yol * e, behavior: 'instant' });
+    if (k < 1) kadr = requestAnimationFrame(qadam);
+    else { kadr = 0; tugadi = performance.now(); }
+  };
+  kadr = requestAnimationFrame(qadam);
+}
+const toxta = () => { cancelAnimationFrame(kadr); kadr = 0; };
+// Where a move in this direction should glide to, or null to leave scrolling alone.
+const qayerga = (past) => {
+  const c = chegara();
+  if (past) return scrollY < c - 2 ? c : null;
+  return scrollY > 0 && scrollY <= c + 2 ? 0 : null;
+};
+
+let songgiGildirak = 0, songgiKuch = 0, inersiya = false;
+addEventListener('wheel', (e) => {
+  if (!jonli.matches || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return;
+  const hozir = performance.now(), kuch = Math.abs(e.deltaY);
+  const yangi = hozir - songgiGildirak > 120 || kuch > songgiKuch * 1.6 + 8;
+  songgiGildirak = hozir; songgiKuch = kuch;
+  if (kadr) { e.preventDefault(); return; }
+  // Trackpads keep sending events after the fingers lift: absorb that tail.
+  if (inersiya && !yangi && hozir - tugadi < 1200) { e.preventDefault(); return; }
+  inersiya = false;
+  const m = qayerga(e.deltaY > 0);
+  if (m === null) return;
+  e.preventDefault();
+  inersiya = true;
+  sirpan(m);
+}, { passive: false });
+
+let tx = 0, ty = 0, ushladi = null; // null: not decided yet for this touch
+addEventListener('touchstart', (e) => {
+  barmoq = true;
+  clearTimeout(tinch);
+  ushladi = e.touches.length > 1 ? false : null;
+  tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+}, { passive: true });
+addEventListener('touchmove', (e) => {
+  if (!jonli.matches) return;
+  if (ushladi === null) {
+    const dx = e.touches[0].clientX - tx, dy = e.touches[0].clientY - ty;
+    if (!dx && !dy) return;
+    const m = kadr || Math.abs(dx) > Math.abs(dy) ? null : qayerga(dy < 0);
+    ushladi = Boolean(kadr) || m !== null;
+    if (m !== null) sirpan(m);
+  }
+  if (ushladi && e.cancelable) e.preventDefault();
+}, { passive: false });
+const qoyibYubor = () => { barmoq = false; kutish(); };
+addEventListener('touchend', qoyibYubor, { passive: true });
+addEventListener('touchcancel', qoyibYubor, { passive: true });
+
+// Keys, scrollbar or leftover momentum: if the page comes to rest partway, finish the move.
+function kutish() {
+  clearTimeout(tinch);
+  if (kadr || barmoq || !jonli.matches) return;
+  tinch = setTimeout(() => {
+    if (!kadr && !barmoq && scrollY > 2 && scrollY < chegara() - 2) sirpan(yonalish > 0 ? chegara() : 0);
+  }, 140);
+}
+
 let kutmoqda = false;
 const ochilish = () => {
   kutmoqda = false;
-  hero.style.setProperty('--p', Math.min(Math.max(scrollY / hero.offsetHeight, 0), 1).toFixed(4));
+  asosiy.style.setProperty('--p', Math.min(Math.max(scrollY / chegara(), 0), 1).toFixed(4));
 };
 const soragan = () => { if (!kutmoqda) { kutmoqda = true; requestAnimationFrame(ochilish); } };
-addEventListener('scroll', soragan, { passive: true });
+addEventListener('scroll', () => {
+  if (scrollY !== oldingiY) yonalish = scrollY > oldingiY ? 1 : -1;
+  oldingiY = scrollY;
+  soragan();
+  kutish();
+}, { passive: true });
 addEventListener('resize', soragan);
+document.addEventListener('click', (e) => { if (e.target.closest('a[href^="#"]')) toxta(); });
 ochilish();
 // The pinned hero sits under the page, so keyboard focus has to bring it back into view.
 hero.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible') && scrollY > 80) scrollTo(0, 0); });

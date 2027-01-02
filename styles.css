@@ -58,12 +58,13 @@ nav a:hover { color: var(--rust); }
 /* opening: the page slides over the pinned hero. --p runs 0 to 1 (script.js) */
 .sheet { position: relative; z-index: 1; background: var(--bg); }
 @media (min-height: 560px) and (prefers-reduced-motion: no-preference) {
-  .hero { --p: 0; position: sticky; top: 76px; overflow: hidden; }
+  #bosh { --p: 0; }
+  .hero { position: sticky; top: 76px; overflow: hidden; }
   .hero picture img { transform: scale(calc(1 + var(--p) * .16)); transform-origin: 50% 35%; }
   .hero-in { padding-bottom: 88px; transform: translateY(calc(var(--p) * -110px)); opacity: calc(1 - var(--p) * 2.6); }
   .hero picture::after { content: ""; position: absolute; inset: 0; z-index: -1; background: #0e1a18; opacity: calc(var(--p) * .55); }
-  .sheet { margin-top: -28px; border-radius: 28px 28px 0 0; box-shadow: 0 -18px 50px rgb(14 26 24 / .28); }
-  .sheet .facts { border-radius: 28px 28px 0 0; }
+  .sheet { --r0: min(28px, (1 - var(--p)) * 160px); margin-top: -28px; border-radius: var(--r0) var(--r0) 0 0; box-shadow: 0 -18px 50px rgb(14 26 24 / .28); }
+  .sheet .facts { border-radius: var(--r0) var(--r0) 0 0; }
 }
 
 /* facts */
